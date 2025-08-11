@@ -1,0 +1,110 @@
+"use strict";
+class Game {
+    constructor() {
+        // El juego no se inicia hasta que se elige la dificultad
+        this.playGame = false;
+        this.maxNumber = 0;
+        this.randomNumber = 0;
+        this.attempts = 0;
+        // Seleccionar y verificar todos los elementos del DOM
+        this.difficultySelection = this.getElement('#difficultySelection');
+        this.gameArea = this.getElement('#gameArea');
+        this.gameInstruction = this.getElement('#gameInstruction');
+        this.submitButton = this.getElement('#submitGuess');
+        this.guessField = this.getElement('#guessField');
+        this.guessSlot = this.getElement('.guesses');
+        this.remaining = this.getElement('.lastResult');
+        this.lowOrHi = this.getElement('.lowOrHi');
+        this.resetButton = this.getElement('#resetButton');
+        // Añadir listeners
+        this.addEventListeners();
+    }
+    // Método genérico para obtener elementos del DOM y asegurar que no son nulos
+    getElement(selector) {
+        const element = document.querySelector(selector);
+        if (element === null) {
+            throw new Error(`No se pudo encontrar el elemento con el selector: ${selector}`);
+        }
+        return element;
+    }
+    addEventListeners() {
+        this.getElement('#easyBtn').addEventListener('click', () => this.startGame(100));
+        this.getElement('#hardBtn').addEventListener('click', () => this.startGame(1000));
+        this.submitButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (this.playGame) {
+                this.validateGuess();
+            }
+        });
+        this.resetButton.addEventListener('click', () => this.resetGame());
+    }
+    startGame(max) {
+        this.maxNumber = max;
+        this.randomNumber = Math.floor(Math.random() * this.maxNumber) + 1;
+        this.attempts = 1;
+        this.playGame = true;
+        this.difficultySelection.style.display = 'none';
+        this.gameArea.style.display = 'block';
+        this.resetButton.style.display = 'none';
+        this.gameInstruction.textContent = `He pensado en un número entre 1 y ${this.maxNumber}. Tienes 10 intentos.`;
+        this.guessSlot.textContent = '';
+        this.remaining.textContent = '10';
+        this.lowOrHi.textContent = '';
+        this.guessField.disabled = false;
+        this.submitButton.disabled = false;
+        this.guessField.value = '';
+        this.guessField.focus();
+    }
+    validateGuess() {
+        const guess = parseInt(this.guessField.value);
+        if (isNaN(guess)) {
+            this.displayMessage('Eso no es un número. Por favor, introduce un número válido.', 'red');
+            return;
+        }
+        if (guess < 1) {
+            this.displayMessage('El número debe ser como mínimo 1.', 'red');
+            return;
+        }
+        if (guess > this.maxNumber) {
+            this.displayMessage(`El número no puede ser mayor que ${this.maxNumber}.`, 'red');
+            return;
+        }
+        this.checkGuess(guess);
+    }
+    checkGuess(guess) {
+        this.guessSlot.textContent += guess + ' ';
+        if (guess === this.randomNumber) {
+            this.displayMessage(`¡Felicidades! Adivinaste el número.`, 'green');
+            this.endGame();
+        }
+        else if (this.attempts === 10) {
+            this.displayMessage(`¡Juego terminado! El número era ${this.randomNumber}.`, 'red');
+            this.endGame();
+        }
+        else {
+            const message = guess < this.randomNumber ? 'El número es MÁS ALTO.' : 'El número es MÁS BAJO.';
+            this.displayMessage(message, 'orange');
+        }
+        this.attempts++;
+        this.remaining.textContent = (11 - this.attempts).toString();
+        this.guessField.value = '';
+        this.guessField.focus();
+    }
+    displayMessage(message, color) {
+        this.lowOrHi.innerHTML = `<span style="color: ${color};">${message}</span>`;
+    }
+    endGame() {
+        this.playGame = false;
+        this.guessField.disabled = true;
+        this.submitButton.disabled = true;
+        this.resetButton.style.display = 'block';
+    }
+    resetGame() {
+        this.gameArea.style.display = 'none';
+        this.difficultySelection.style.display = 'block';
+    }
+}
+// Iniciar el juego cuando el DOM esté cargado
+window.addEventListener('DOMContentLoaded', () => {
+    new Game();
+});

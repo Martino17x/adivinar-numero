@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el Número (TypeScript)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>¡Adivina el Número!</h1>
+
+        <div id="difficultySelection">
+            <p>Elige la dificultad:</p>
+            <button class="difficultyButton" id="easyBtn">Fácil (1-100)</button>
+            <button class="difficultyButton" id="hardBtn">Difícil (1-1000)</button>
+        </div>
+
+        <div id="gameArea" style="display: none;">
+            <p id="gameInstruction"></p>
+            
+            <div class="guess-form">
+                <input type="number" id="guessField" class="guessField" placeholder="Escribe tu número">
+                <input type="submit" value="Enviar Intento" class="guessSubmit" id="submitGuess">
+            </div>
+            
+            <div class="result-paras">
+                <p>Intentos previos: <span class="guesses"></span></p>
+                <p>Intentos restantes: <span class="lastResult">10</span></p>
+                <p class="lowOrHi"></p>
+            </div>
+
+            <button class="resetButton" id="resetButton" style="display: none;">Elegir otra dificultad</button>
+        </div>
+    </div>
+
+    <script src="dist/script.js"></script>
+</body>
+</html>
